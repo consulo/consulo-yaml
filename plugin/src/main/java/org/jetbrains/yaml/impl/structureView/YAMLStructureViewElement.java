@@ -1,5 +1,9 @@
 package org.jetbrains.yaml.impl.structureView;
 
+import consulo.util.concurrent.coroutine.Coroutine;
+import consulo.navigation.NavigationResult;
+import consulo.navigation.NavigationRequest;
+import consulo.navigation.NavigateOptions;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.application.AllIcons;
 import consulo.fileEditor.structureView.StructureViewTreeElement;
@@ -75,17 +79,14 @@ public class YAMLStructureViewElement implements StructureViewTreeElement {
     }
 
     @Override
-    public void navigate(boolean requestFocus) {
-        myElement.navigate(requestFocus);
+    public Coroutine<NavigationRequest, NavigationResult> navigateAsync() {
+        return myElement.navigateAsync();
     }
 
     @Override
-    public boolean canNavigate() {
-        return myElement.canNavigate();
+    @RequiredReadAction
+    public NavigateOptions calcNavigateOptions() {
+        return myElement.calcNavigateOptions();
     }
 
-    @Override
-    public boolean canNavigateToSource() {
-        return myElement.canNavigateToSource();
-    }
 }
