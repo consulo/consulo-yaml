@@ -8,6 +8,7 @@ import consulo.language.ast.IElementType;
 import consulo.language.ast.TokenSet;
 import consulo.language.ast.TokenType;
 import consulo.language.codeStyle.*;
+import consulo.language.codeStyle.property.CodeStyleValues;
 import consulo.language.impl.ast.TreeUtil;
 import consulo.language.psi.OuterLanguageElement;
 import consulo.language.psi.PsiFile;
@@ -48,30 +49,30 @@ class YAMLFormattingContext {
     private final boolean shouldIndentSequenceValue;
     private final boolean shouldInlineSequenceIntoSequence;
     private final boolean shouldInlineBlockMappingIntoSequence;
-    private final int getValueAlignment;
+    private final YAMLValuesAlignment getValueAlignment;
 
     private @Nullable String myFullText = null;
 
     YAMLFormattingContext(@Nonnull CodeStyleSettings settings, @Nonnull PsiFile file) {
         mySettings = settings;
         myFile = file;
-        YAMLCodeStyleSettings custom = mySettings.getCustomSettings(YAMLCodeStyleSettings.class);
+        CodeStyleValues codeStyle = mySettings.getValues(YAMLLanguage.INSTANCE);
         CommonCodeStyleSettings common = mySettings.getCommonSettings(YAMLLanguage.INSTANCE);
         mySpaceBuilder = new SpacingBuilder(mySettings, YAMLLanguage.INSTANCE)
             .between(YAMLTokenTypes.COLON, YAMLElementTypes.KEY_VALUE_PAIR).lineBreakInCode()
             .between(YAMLTokenTypes.COLON, YAMLElementTypes.SEQUENCE_ITEM).lineBreakInCode()
             .between(YAMLElementTypes.ALIAS_NODE, YAMLTokenTypes.COLON).spaces(1)
-            .before(YAMLTokenTypes.COLON).spaceIf(custom.SPACE_BEFORE_COLON)
+            .before(YAMLTokenTypes.COLON).spaceIf(codeStyle.get(YAMLCodeStyle.SPACE_BEFORE_COLON))
             .after(YAMLTokenTypes.COLON).spaces(1)
             .after(YAMLTokenTypes.LBRACKET).spaceIf(common.SPACE_WITHIN_BRACKETS)
             .before(YAMLTokenTypes.RBRACKET).spaceIf(common.SPACE_WITHIN_BRACKETS)
             .after(YAMLTokenTypes.LBRACE).spaceIf(common.SPACE_WITHIN_BRACES)
             .before(YAMLTokenTypes.RBRACE).spaceIf(common.SPACE_WITHIN_BRACES)
         ;
-        shouldIndentSequenceValue = custom.INDENT_SEQUENCE_VALUE;
-        shouldInlineSequenceIntoSequence = !custom.SEQUENCE_ON_NEW_LINE;
-        shouldInlineBlockMappingIntoSequence = !custom.BLOCK_MAPPING_ON_NEW_LINE;
-        getValueAlignment = custom.ALIGN_VALUES_PROPERTIES;
+        shouldIndentSequenceValue = codeStyle.get(YAMLCodeStyle.INDENT_SEQUENCE_VALUE);
+        shouldInlineSequenceIntoSequence = !codeStyle.get(YAMLCodeStyle.SEQUENCE_ON_NEW_LINE);
+        shouldInlineBlockMappingIntoSequence = !codeStyle.get(YAMLCodeStyle.BLOCK_MAPPING_ON_NEW_LINE);
+        getValueAlignment = codeStyle.get(YAMLCodeStyle.ALIGN_VALUES_PROPERTIES);
     }
 
     private static final TokenSet NON_SIGNIFICANT_TOKENS_BEFORE_TEMPLATE =
@@ -238,12 +239,12 @@ class YAMLFormattingContext {
         if (type == YAMLElementTypes.KEY_VALUE_PAIR) {
             return myChildIndentAlignments.get(node.getTreeParent());
         }
-        if (getValueAlignment == YAMLCodeStyleSettings.ALIGN_ON_COLON) {
+        if (getValueAlignment == YAMLValuesAlignment.ALIGN_ON_COLON) {
             if (type == YAMLTokenTypes.COLON) {
                 return myChildValueAlignments.get(node.getTreeParent().getTreeParent());
             }
         }
-        else if (getValueAlignment == YAMLCodeStyleSettings.ALIGN_ON_VALUE) {
+        else if (getValueAlignment == YAMLValuesAlignment.ALIGN_ON_VALUE) {
             if (YAMLElementTypes.SCALAR_ITEMS.contains(type)) {
                 // for block scalar here we consider only headers
                 ASTNode prev = getPreviousNonBlankNode(node.getTreeParent());

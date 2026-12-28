@@ -23,7 +23,7 @@ import org.jetbrains.yaml.YAMLElementTypes;
 import org.jetbrains.yaml.YAMLLanguage;
 import org.jetbrains.yaml.YAMLTokenTypes;
 import org.jetbrains.yaml.YAMLUtil;
-import org.jetbrains.yaml.formatter.YAMLCodeStyleSettings;
+import org.jetbrains.yaml.formatter.YAMLCodeStyle;
 import org.jetbrains.yaml.psi.YAMLFile;
 import org.jetbrains.yaml.psi.YAMLSequenceItem;
 
@@ -131,6 +131,6 @@ public class YAMLEnterAtIndentHandler implements EnterHandlerDelegate {
     }
 
     private static boolean shouldInsertAutomaticHyphen(@Nonnull PsiFile file) {
-        return CodeStyle.getCustomSettings(file, YAMLCodeStyleSettings.class).AUTOINSERT_SEQUENCE_MARKER;
+        return CodeStyle.getSettings(file).getValues(YAMLLanguage.INSTANCE).get(YAMLCodeStyle.AUTOINSERT_SEQUENCE_MARKER);
     }
 }

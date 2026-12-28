@@ -1,0 +1,17 @@
+product:
+  name: RubyMine
+  version: 8
+  vendor: JetBrains
+  url: "https://www.jetbrains.com/ruby"
+  languages: [ruby, yaml]
+  requirements: {memory: 8, disk: 5}
+  editions:
+    - name: Community
+      price: 0
+    - name: Professional
+      price: 199
+  matrix:
+    - - linux
+      - windows
+    - - x64
+      - arm64

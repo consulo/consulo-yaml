@@ -4,6 +4,7 @@ package org.jetbrains.yaml.meta.model;
 import consulo.codeEditor.Editor;
 import consulo.codeEditor.util.EditorModificationUtil;
 import consulo.language.codeStyle.CodeStyle;
+import consulo.language.codeStyle.property.CodeStyleValues;
 import consulo.language.editor.completion.lookup.InsertionContext;
 import consulo.language.editor.completion.lookup.LookupElement;
 import consulo.language.editor.inspection.ProblemHighlightType;
@@ -18,7 +19,8 @@ import jakarta.annotation.Nonnull;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NonNls;
 import jakarta.annotation.Nullable;
-import org.jetbrains.yaml.formatter.YAMLCodeStyleSettings;
+import org.jetbrains.yaml.YAMLLanguage;
+import org.jetbrains.yaml.formatter.YAMLCodeStyle;
 import org.jetbrains.yaml.psi.*;
 
 import java.util.Collection;
@@ -226,15 +228,15 @@ public abstract class YamlMetaType {
         private final String myTabSymbol;
         private int myLevel;
         private boolean myCaretAppended;
-        private final YAMLCodeStyleSettings mySettings;
+        private final CodeStyleValues myCodeStyle;
 
         public YamlInsertionMarkup(@Nonnull InsertionContext context) {
-            this(getTabSymbol(context), CodeStyle.getCustomSettings(context.getFile(), YAMLCodeStyleSettings.class));
+            this(getTabSymbol(context), CodeStyle.getSettings(context.getFile()).getValues(YAMLLanguage.INSTANCE));
         }
 
-        public YamlInsertionMarkup(@Nonnull String tabSymbol, YAMLCodeStyleSettings settings) {
+        public YamlInsertionMarkup(@Nonnull String tabSymbol, @Nonnull CodeStyleValues codeStyle) {
             myTabSymbol = tabSymbol;
-            mySettings = settings;
+            myCodeStyle = codeStyle;
         }
 
         public void append(@Nonnull String text) {
@@ -269,7 +271,7 @@ public abstract class YamlMetaType {
         }
 
         public void doTabbedBlockForSequenceItem(Runnable doWhenTabbed) {
-            var indent = mySettings.INDENT_SEQUENCE_VALUE ? 2 : 1;
+            var indent = myCodeStyle.get(YAMLCodeStyle.INDENT_SEQUENCE_VALUE) ? 2 : 1;
 
             doTabbedBlock(indent, () -> {
                 newLineAndTabs(true);

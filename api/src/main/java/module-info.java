@@ -3,11 +3,8 @@
  * @since 29-Jul-22
  */
 module org.jetbrains.plugins.yaml.api {
-    // TODO remove in future
-    requires java.desktop;
-
     requires consulo.language.ui.api;
-    requires consulo.language.code.style.ui.api;
+    requires consulo.language.code.style.api;
     requires consulo.language.impl;
     requires consulo.language.spellchecker.api;
     requires consulo.language.editor.ui.api;
@@ -27,6 +24,4 @@ module org.jetbrains.plugins.yaml.api {
     exports org.jetbrains.yaml.resolve to org.jetbrains.plugins.yaml;
 
     opens org.jetbrains.yaml.resolve to consulo.application.impl;
-
-    opens org.jetbrains.yaml.formatter to consulo.util.xml.serializer;
 }
