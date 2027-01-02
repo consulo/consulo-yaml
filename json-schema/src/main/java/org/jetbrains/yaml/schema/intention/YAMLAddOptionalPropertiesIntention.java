@@ -21,11 +21,15 @@ import com.jetbrains.jsonSchema.walker.JsonLikeSyntaxAdapter;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.codeEditor.Editor;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.language.Language;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.util.PsiTreeUtil;
+import consulo.localize.LocalizeValue;
 import consulo.project.Project;
+import consulo.yaml.localize.YAMLLocalize;
+import org.jetbrains.yaml.YAMLLanguage;
 import org.jetbrains.yaml.psi.YAMLDocument;
 import org.jetbrains.yaml.psi.YAMLFile;
 import org.jetbrains.yaml.psi.YAMLMapping;
@@ -36,8 +40,32 @@ import java.util.List;
 import java.util.Objects;
 
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "yaml.AddOptionalPropertiesIntention", fileExtensions = "yaml", categories = "YAML")
 public class YAMLAddOptionalPropertiesIntention extends AddOptionalPropertiesIntention {
+    @Override
+    public String getId() {
+        return "yaml.AddOptionalPropertiesIntention";
+    }
+
+    @Override
+    public Language getLanguage() {
+        return YAMLLanguage.INSTANCE;
+    }
+
+    @Override
+    public LocalizeValue[] getGroupPath() {
+        return new LocalizeValue[0];
+    }
+
+    @Override
+    public LocalizeValue getDescription() {
+        return YAMLLocalize.intentionYamlAddOptionalPropertiesDescription();
+    }
+
+    @Override
+    public List<IntentionExample> getExamples() {
+        return List.of();
+    }
+
     @Override
     @RequiredReadAction
     protected @Nullable PsiElement findContainingObjectNode(Editor editor, PsiElement element) {
